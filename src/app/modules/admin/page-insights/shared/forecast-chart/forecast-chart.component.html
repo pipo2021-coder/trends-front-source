@@ -1,0 +1,19 @@
+<!-- src/app/modules/admin/page-insights/shared/forecast-chart/forecast-chart.component.html -->
+@if (!hasHistory) {
+  <div class="text-secondary text-sm">Sin datos suficientes.</div>
+} @else {
+  <apx-chart
+    [series]="chartSeries"
+    [chart]="chart"
+    [xaxis]="xaxis"
+    [stroke]="stroke"
+    [grid]="grid"
+    [tooltip]="tooltip"
+    [fill]="fill"
+    [legend]="legend"
+    [dataLabels]="dataLabels"
+  />
+  @if (!hasForecast) {
+    <div class="text-secondary text-xs mt-1">Necesita al menos 3 días de histórico para proyectar.</div>
+  }
+}

@@ -1,0 +1,181 @@
+<!-- src/app/modules/admin/page-insights/global/page-insights-global.component.html -->
+<div class="page-insights-shell flex flex-col">
+  <div class="ticker-wrap">
+    <div class="ticker">
+      @for (item of tickerItems; track $index) {
+        <span class="tick-item">
+          <app-page-avatar [avatarUrl]="item.avatarUrl" [name]="item.title" [platform]="item.platform" />
+          <span class="name">{{ item.title }}</span>
+          @if (item.deltaMetric) {
+            <app-delta-badge [metric]="item.deltaMetric" mode="pct" />
+          }
+        </span>
+      }
+    </div>
+  </div>
+
+  <div class="masthead">
+    <div>
+      <h1 class="display">PAGE INSIGHTS</h1>
+      <div class="sub">Red de medios digitales bolivianos · nivel global</div>
+    </div>
+    <div class="masthead-right">
+      <app-platform-status-pills [statuses]="platformStatuses" />
+      <input type="date" class="date-input" [(ngModel)]="selectedDate" (change)="onDateChange()" />
+    </div>
+  </div>
+
+  <div class="wrap flex flex-col gap-4 p-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      @if (loadingSummary) {
+        <div class="col-span-2 lg:col-span-4"><ngx-skeleton-loader count="1" [theme]="{ height: '120px' }" /></div>
+      } @else if (summaryError) {
+        <mat-card class="p-4 text-secondary col-span-2 lg:col-span-4">No se pudo cargar el resumen global.</mat-card>
+      } @else if (!summary) {
+        <mat-card class="p-4 text-secondary col-span-2 lg:col-span-4">Sin reporte para esta fecha.</mat-card>
+      } @else {
+        <app-kpi-card
+          label="Seguidores totales"
+          [value]="summary.global.followers.value"
+          valueFormat="number"
+          [metric]="summary.global.followers"
+          deltaSuffix="hoy"
+        />
+        <app-kpi-card
+          label="Vistas (impressions)"
+          [value]="summary.global.impressions.value"
+          valueFormat="compact"
+          [metric]="summary.global.impressions"
+          deltaSuffix="vs. ayer"
+        />
+        <app-kpi-card
+          label="Engagement rate prom."
+          [value]="summary.global.engagement_rate.value"
+          valueFormat="percent"
+          [metric]="summary.global.engagement_rate"
+          deltaSuffix="pts"
+        />
+        <app-kpi-card
+          label="Engagement total"
+          [value]="summary.global.engagement_abs?.value ?? null"
+          valueFormat="compact"
+          [metric]="summary.global.engagement_abs"
+          deltaSuffix="vs. ayer"
+        />
+      }
+    </div>
+
+    @if (summary) {
+      <mat-card class="p-4">
+        <div class="text-lg font-semibold mb-2">Alertas</div>
+        <app-alerts-list [alerts]="summary.alerts" />
+      </mat-card>
+    }
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+      <mat-card class="p-4">
+        <div class="text-lg font-semibold mb-2">Proyección de seguidores · próximos 7 días</div>
+        @if (loadingForecast) {
+          <ngx-skeleton-loader count="1" [theme]="{ height: '220px' }" />
+        } @else if (forecastError) {
+          <div class="text-secondary text-sm">No se pudo cargar la proyección.</div>
+        } @else {
+          <app-forecast-chart [series]="forecast?.followers ?? null" label="Seguidores" color="#60a5fa" />
+        }
+      </mat-card>
+      <mat-card class="p-4">
+        <div class="text-lg font-semibold mb-2">Proyección de vistas · próximos 7 días</div>
+        @if (loadingForecast) {
+          <ngx-skeleton-loader count="1" [theme]="{ height: '220px' }" />
+        } @else if (forecastError) {
+          <div class="text-secondary text-sm">No se pudo cargar la proyección.</div>
+        } @else {
+          <app-forecast-chart [series]="forecast?.impressions ?? null" label="Vistas" color="#60a5fa" />
+        }
+      </mat-card>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+      <mat-card class="p-4 lg:col-span-2">
+        <div class="text-lg font-semibold mb-2">Crecimiento de seguidores · últimos 21 días</div>
+        @if (loadingHistory) {
+          <ngx-skeleton-loader count="1" [theme]="{ height: '280px' }" />
+        } @else if (historyError) {
+          <div class="text-secondary text-sm">No se pudo cargar el histórico.</div>
+        } @else {
+          <app-growth-chart [categories]="historyCategories" [series]="historySeries" [height]="280" />
+        }
+      </mat-card>
+      <mat-card class="p-4">
+        <div class="text-lg font-semibold mb-2">Top 10 páginas · crecimiento</div>
+        @if (loadingRanking) {
+          <ngx-skeleton-loader count="1" [theme]="{ height: '280px' }" />
+        } @else if (rankingError) {
+          <div class="text-secondary text-sm">No se pudo cargar el ranking.</div>
+        } @else if (!rankingItems.length) {
+          <div class="text-secondary text-sm">Sin datos disponibles.</div>
+        } @else {
+          <!-- max-height igual al de app-growth-chart de al lado, para que ambas cards de la
+               fila terminen con la misma altura en vez de que una quede más corta -->
+          <div class="max-h-[280px] overflow-y-auto pr-1">
+            <app-rank-list [items]="rankingItems" />
+          </div>
+        }
+      </mat-card>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+      <mat-card class="p-4 lg:col-span-2">
+        <div class="text-lg font-semibold mb-2">Distribución de seguidores por región</div>
+        @if (loadingRegion) {
+          <ngx-skeleton-loader count="1" [theme]="{ height: '220px' }" />
+        } @else if (regionError) {
+          <div class="text-secondary text-sm">No se pudo cargar la distribución por región.</div>
+        } @else {
+          <apx-chart
+            [series]="regionSeries"
+            [chart]="regionChart"
+            [xaxis]="regionXaxis"
+            [plotOptions]="regionPlotOptions"
+            [dataLabels]="regionDataLabels"
+            [tooltip]="regionTooltip"
+            [legend]="regionLegend"
+          />
+        }
+      </mat-card>
+      <mat-card class="p-4">
+        <div class="text-lg font-semibold mb-2">Top 10 posts · últimas 48h</div>
+        @if (loadingTopPosts) {
+          <ngx-skeleton-loader count="1" [theme]="{ height: '220px' }" />
+        } @else if (topPostsError) {
+          <div class="text-secondary text-sm">No se pudo cargar el ranking de posts.</div>
+        } @else if (!topPostsItems.length) {
+          <div class="text-secondary text-sm">Sin datos disponibles.</div>
+        } @else {
+          <!-- max-height igual al de apx-chart de al lado (regionChart.height = 220) -->
+          <div class="max-h-[220px] overflow-y-auto pr-1">
+            <app-rank-list [items]="topPostsItems" />
+          </div>
+        }
+      </mat-card>
+    </div>
+
+    <app-coming-soon-card
+      title="Análisis semántico y sentimiento"
+      note="Pertenece al pipeline de trends/, no a page-insights. Requiere NLP sobre PostMetric.description — feature nueva."
+    />
+
+    <mat-card class="p-4 overflow-x-auto">
+      <div class="text-lg font-semibold mb-2">Todas las páginas</div>
+      @if (loadingPages || loadingMediaOutlets) {
+        <ngx-skeleton-loader count="1" [theme]="{ height: '200px' }" />
+      } @else if (pagesError || mediaOutletsError) {
+        <div class="text-secondary text-sm">No se pudo cargar la lista de páginas.</div>
+      } @else if (!pagesTableRows.length) {
+        <div class="text-secondary text-sm">Sin datos disponibles.</div>
+      } @else {
+        <app-pages-table [rows]="pagesTableRows" [totals]="pagesTableTotals" />
+      }
+    </mat-card>
+  </div>
+</div>

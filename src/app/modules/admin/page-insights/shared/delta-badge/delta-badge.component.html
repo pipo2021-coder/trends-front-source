@@ -1,0 +1,7 @@
+<span class="inline-flex items-center gap-1 text-xs font-medium" [class]="colorClass">
+  <span>{{ arrow }}</span>
+  <span>{{ displayValue }}</span>
+  @if (suffix && hasData) {
+    <span class="text-secondary">{{ suffix }}</span>
+  }
+</span>

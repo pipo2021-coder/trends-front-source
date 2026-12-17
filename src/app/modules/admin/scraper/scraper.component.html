@@ -1,0 +1,206 @@
+<div class="flex flex-col w-full min-w-0 flex-auto p-6 sm:p-10 gap-6">
+    <div class="flex flex-col md:flex-row min-w-0 flex-auto p-6 sm:p-10 gap-4">
+        <div class="flex-1  p-4">
+            <div class="max-w-3xl">
+                <div class="prose prose-sm max-w-3xl">
+
+                    <h2>Buscador <span class="text-xs text-blue-500"
+                            *ngIf="scraperId">....{{scraperId.slice(-5)}}</span></h2>
+                    <p>
+                        Buscador para obtener datos de publicaciones.
+                    </p>
+                </div>
+
+                <form [formGroup]="scraperForm" *ngIf="scraper"
+                    class="bg-card mt-8 grid grid-cols-1 gap-6 overflow-hidden rounded-2xl p-8 pb-4 shadow">
+                    <div class="flex">
+                        <mat-form-field [ngClass]="formFieldHelpers" class="flex-auto">
+                            <mat-label>Nombre</mat-label>
+                            <input matInput formControlName="name" type="text" />
+                            <mat-icon class="icon-size-5" matPrefix [svgIcon]="'heroicons_solid:user-plus'"></mat-icon>
+                        </mat-form-field>
+                    </div>
+                    <div class="flex gap-4">
+                        <mat-form-field [ngClass]="formFieldHelpers" class="flex-auto">
+                            <mat-label>Resultados por página</mat-label>
+                            <input matInput formControlName="resultsPerPage" type="number" min="1" max="200" />
+                            <mat-icon class="icon-size-5" matPrefix
+                                [svgIcon]="'heroicons_solid:squares-plus'"></mat-icon>
+                            <mat-error *ngIf="scraperForm.get('resultsPerPage').hasError('min') || scraperForm.get('resultsPerPage').hasError('max')">
+                                Debe estar entre 1 y 200
+                            </mat-error>
+                        </mat-form-field>
+                        <mat-form-field [ngClass]="formFieldHelpers" class="flex-auto">
+                            <mat-label>Máximo de videos por autor</mat-label>
+                            <input matInput formControlName="maxVideosPerAuthor" type="number" min="1" max="20" />
+                            <mat-icon class="icon-size-5" matPrefix [svgIcon]="'heroicons_solid:user-group'"></mat-icon>
+                            <mat-error *ngIf="scraperForm.get('maxVideosPerAuthor').hasError('min') || scraperForm.get('maxVideosPerAuthor').hasError('max')">
+                                Debe estar entre 1 y 20
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                    <div class="flex gap-4">
+                        <mat-form-field [ngClass]="formFieldHelpers" class="flex-auto">
+                            <mat-label>Mínimo de Likes</mat-label>
+                            <input matInput formControlName="minLikes" type="number" min="0" />
+                            <mat-icon class="icon-size-5" matPrefix [svgIcon]="'heroicons_solid:heart'"></mat-icon>
+                        </mat-form-field>
+                        <mat-form-field [ngClass]="formFieldHelpers" class="flex-auto">
+                            <mat-label>Comentarios por publicacion</mat-label>
+                            <input matInput formControlName="commentsPerPost" type="number" min="0" max="500" />
+                            <mat-icon class="icon-size-5" matPrefix
+                                [svgIcon]="'heroicons_solid:chat-bubble-left-right'"></mat-icon>
+                            <mat-error *ngIf="scraperForm.get('commentsPerPost').hasError('min') || scraperForm.get('commentsPerPost').hasError('max')">
+                                Debe estar entre 0 y 500
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                    <div class="flex">
+                        <mat-form-field [ngClass]="formFieldHelpers" class="flex-auto">
+                            <mat-label>#Hashtags</mat-label>
+                            <mat-chip-grid #reactiveChipGrid aria-label="Enter reactive form keywords"
+                                formControlName="hashtags">
+                                @for (hashtag of reactiveHastags(); track hashtag) {
+                                <mat-chip-row (removed)="removeReactiveHashtag(hashtag)">
+                                    {{hashtag}}
+                                    <button matChipRemove [attr.aria-label]="'remove reactive form' + hashtag">
+                                        <mat-icon>cancel</mat-icon>
+                                    </button>
+                                </mat-chip-row>
+                                }
+                            </mat-chip-grid>
+                            <input placeholder="Nuevo Hashtag..." [matChipInputFor]="reactiveChipGrid"
+                                (matChipInputTokenEnd)="addReactiveHashtag($event)" />
+                            <mat-icon class="icon-size-5" matPrefix [svgIcon]="'heroicons_solid:hashtag'"></mat-icon>
+                        </mat-form-field>
+                    </div>
+                    <div class="flex">
+                        <mat-form-field [ngClass]="formFieldHelpers" class="flex-auto">
+                            <mat-label>Terminos de busqueda</mat-label>
+                            <mat-chip-grid #reactiveChipGrid2 aria-label="Enter reactive form keywords"
+                                formControlName="searchQueries">
+                                @for (query of reactiveQueries(); track query) {
+                                <mat-chip-row (removed)="removeReactiveQuery(query)">
+                                    {{query}}
+                                    <button matChipRemove [attr.aria-label]="'remove reactive form' + query">
+                                        <mat-icon>cancel</mat-icon>
+                                    </button>
+                                </mat-chip-row>
+                                }
+                            </mat-chip-grid>
+                            <input placeholder="Nuevo Termino..." [matChipInputFor]="reactiveChipGrid2"
+                                (matChipInputTokenEnd)="addReactiveQuery($event)" />
+                            <mat-icon class="icon-size-5" matPrefix [svgIcon]="'heroicons_solid:queue-list'"></mat-icon>
+                        </mat-form-field>
+                    </div>
+                    <div *ngIf="scraperForm.errors?.['atLeastOneRequired'] && (scraperForm.touched || scraperForm.dirty)"
+                        class="text-red-500 text-sm -mt-4">
+                        Ingresa al menos un hashtag o un término de búsqueda.
+                    </div>
+
+                    <div class="flex gap-4">
+                        <mat-form-field [ngClass]="formFieldHelpers" class="gt-xs:pr-3 flex-auto">
+                            <mat-label>Sección de búsqueda</mat-label>
+                            <mat-select formControlName="searchSection">
+                                @for (section of searchSections; track section) {
+                                <mat-option [value]="section">{{section}}</mat-option>
+                                }
+                            </mat-select>
+                            <mat-icon class="icon-size-5" matPrefix [svgIcon]="'heroicons_solid:magnifying-glass'"></mat-icon>
+                        </mat-form-field>
+                        <mat-form-field [ngClass]="formFieldHelpers" class="gt-xs:pr-3 flex-auto">
+                            <mat-label>Region</mat-label>
+                            <mat-select formControlName="proxyCountryCode">
+                                <mat-option [value]="null">Ninguna</mat-option>
+                                @for (country of proxyCountries; track country) {
+                                <mat-option value="{{country.codigo}}">{{country.nombre}}</mat-option>
+                                }
+                            </mat-select>
+                            <mat-icon class="icon-size-5" matPrefix [svgIcon]="'heroicons_solid:map-pin'"></mat-icon>
+                        </mat-form-field>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <mat-form-field [ngClass]="formFieldHelpers" class="gt-xs:pr-3 flex-auto">
+                            <mat-label>Orden de resultados</mat-label>
+                            <mat-select formControlName="videoSearchSorting">
+                                @for (sorting of videoSearchSortings; track sorting) {
+                                <mat-option [value]="sorting">{{sorting}}</mat-option>
+                                }
+                            </mat-select>
+                            <mat-icon class="icon-size-5" matPrefix [svgIcon]="'heroicons_solid:arrows-up-down'"></mat-icon>
+                        </mat-form-field>
+                        <mat-form-field [ngClass]="formFieldHelpers" class="gt-xs:pr-3 flex-auto">
+                            <mat-label>Filtro de fecha</mat-label>
+                            <mat-select formControlName="videoSearchDateFilter">
+                                @for (dateFilter of videoSearchDateFilters; track dateFilter) {
+                                <mat-option [value]="dateFilter">{{dateFilter}}</mat-option>
+                                }
+                            </mat-select>
+                            <mat-icon class="icon-size-5" matPrefix [svgIcon]="'heroicons_solid:calendar'"></mat-icon>
+                        </mat-form-field>
+                    </div>
+
+                    <div class="flex">
+                        <mat-form-field [ngClass]="formFieldHelpers" class="gt-xs:pr-3 flex-auto">
+                            <mat-label>Antigüedad máxima de publicación (opcional)</mat-label>
+                            <mat-select formControlName="oldestPostDateUnified">
+                                <mat-option [value]="null">Sin límite adicional</mat-option>
+                                @for (option of oldestPostDateOptions; track option) {
+                                <mat-option [value]="option">{{option}}</mat-option>
+                                }
+                            </mat-select>
+                            <mat-icon class="icon-size-5" matPrefix [svgIcon]="'heroicons_solid:clock'"></mat-icon>
+                        </mat-form-field>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <span class="font-medium">Excluir publicaciones fijadas</span>
+                        <mat-slide-toggle formControlName="excludePinnedPosts"></mat-slide-toggle>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <span class="font-medium">Crear con temporizador activo</span>
+                        <mat-slide-toggle formControlName="cronjob"></mat-slide-toggle>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+        <div class="flex-1  p-4">
+            <div class="max-w-3xl">
+                <div class="prose prose-sm max-w-3xl">
+                    <h2>
+                        < />
+                    </h2>
+                    <p>
+                        Codigo JSON de la busqueda
+                    </p>
+                </div>
+            </div>
+            <fuse-card
+                class="bg-card mt-5 grid grid-cols-1  gap-6 overflow-hidden rounded-2xl p-8 pb-4 shadow  flex-auto">
+                <div class="code-window">
+                    <div class="header">
+                        <div class="dots"><span></span><span></span><span></span></div>
+                        <span class="title">payload.json</span>
+                    </div>
+                    <pre class="language-json">
+  <code [innerHTML]="scraperForm.value | syntaxHighlight"></code>
+</pre>
+                </div>
+            </fuse-card>
+        </div>
+    </div>
+    <div class="flex justify-center w-full">
+        <button *ngIf="scraperId" mat-flat-button [color]="'primary'" class="px-8"
+            [disabled]="scraperForm.invalid" (click)="updateScraper()">
+            Guardar Cambios
+        </button>
+        <button *ngIf="!scraperId" mat-flat-button [color]="'primary'" class="px-8"
+            [disabled]="scraperForm.invalid" (click)="saveScraper()">
+            Guardar y Continuar
+        </button>
+    </div>
+
+</div>

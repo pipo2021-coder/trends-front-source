@@ -1,0 +1,274 @@
+<div class="absolute inset-0 flex min-w-0 flex-col overflow-y-auto" cdkScrollable>
+    <div class="flex-auto p-6 sm:p-10">
+        <div class="flex flex-col gap-6 max-w-6xl mx-auto">
+
+            <!-- Encabezado: identidad del buscador + estado + acciones -->
+            <fuse-card class="flex flex-col gap-6 p-6 sm:p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="flex items-center justify-center w-12 h-12 rounded-full bg-green-100 dark:bg-green-900 shrink-0">
+                            <mat-icon svgIcon="mat_solid:manage_search"
+                                class="text-green-600 dark:text-green-400"></mat-icon>
+                        </div>
+                        <div class="flex flex-col">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-xl font-bold leading-tight">Buscador
+                                    ...{{scraper?._id?.slice(-5)}}</span>
+                                @if (isRunnning === 0) {
+                                <span
+                                    class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold px-3 py-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Inactivo
+                                </span>
+                                }
+                                @if (isRunnning === 1) {
+                                <span
+                                    class="inline-flex items-center gap-1.5 rounded-full bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 text-xs font-semibold px-3 py-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span> Escaneando
+                                </span>
+                                }
+                                @if (isRunnning === 2) {
+                                <span
+                                    class="inline-flex items-center gap-1.5 rounded-full bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 text-xs font-semibold px-3 py-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Detenido
+                                </span>
+                                }
+                                @if (isRunnning === 3) {
+                                <span
+                                    class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold px-3 py-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Listo para analizar
+                                </span>
+                                }
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 mt-2">
+                                @for (tag of scraper?.hashtags; track tag) {
+                                <span
+                                    class="inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-xs font-medium px-2.5 py-1">#{{tag}}</span>
+                                }
+                                @for (q of scraper?.searchQueries; track q) {
+                                <span
+                                    class="inline-flex items-center rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium px-2.5 py-1">"{{q}}"</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3 shrink-0">
+                        @if(isRunnning != 1){
+                        <button mat-stroked-button class="px-5" [routerLink]="['/scraper', scraper?._id]">
+                            <mat-icon class="icon-size-4 mr-1" [svgIcon]="'heroicons_outline:pencil-square'"></mat-icon>
+                            Editar
+                        </button>
+                        }
+                        @if(isRunnning == 2 || isRunnning == 0){
+                        <button mat-flat-button [color]="'primary'" class="px-6" (click)="startScraper()">
+                            <mat-icon class="icon-size-4 mr-1" [svgIcon]="'heroicons_solid:play'"></mat-icon>
+                            Iniciar Búsqueda
+                        </button>
+                        }
+                        @if(isRunnning == 1){
+                        <button mat-flat-button [color]="'warn'" class="px-6" (click)="cancelScraper()">
+                            <mat-icon class="icon-size-4 mr-1" [svgIcon]="'heroicons_solid:stop'"></mat-icon>
+                            Cancelar
+                        </button>
+                        }
+                        @if(isRunnning == 3){
+                        <button mat-stroked-button (click)="resetDataset()">
+                            <mat-icon class="icon-size-4 mr-1" [svgIcon]="'heroicons_solid:arrow-path'"></mat-icon>
+                            Reiniciar
+                        </button>
+                        <button mat-flat-button [color]="'primary'" class="px-6" (click)="saveDataset()">
+                            <mat-icon class="icon-size-4 mr-1" [svgIcon]="'heroicons_solid:sparkles'"></mat-icon>
+                            Iniciar Análisis
+                        </button>
+                        }
+                    </div>
+                </div>
+
+                <!-- Parámetros de búsqueda -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-5 border-t border-slate-200 dark:border-slate-700">
+                    <div
+                        class="flex flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-2 py-3 text-center">
+                        <mat-icon class="icon-size-4 text-secondary" [svgIcon]="'heroicons_solid:squares-plus'"></mat-icon>
+                        <span class="font-mono text-lg font-bold tabular-nums">{{scraper?.resultsPerPage}}</span>
+                        <span class="text-xs text-secondary uppercase tracking-wide">Por término</span>
+                    </div>
+                    <div
+                        class="flex flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-2 py-3 text-center">
+                        <mat-icon class="icon-size-4 text-secondary" [svgIcon]="'heroicons_solid:heart'"></mat-icon>
+                        <span class="font-mono text-lg font-bold tabular-nums">{{scraper?.minLikes ?? 0}}</span>
+                        <span class="text-xs text-secondary uppercase tracking-wide">Mín. likes</span>
+                    </div>
+                    <div
+                        class="flex flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-2 py-3 text-center">
+                        <mat-icon class="icon-size-4 text-secondary" [svgIcon]="'heroicons_solid:user-group'"></mat-icon>
+                        <span class="font-mono text-lg font-bold tabular-nums">{{scraper?.maxVideosPerAuthor}}</span>
+                        <span class="text-xs text-secondary uppercase tracking-wide">Máx. x autor</span>
+                    </div>
+                    <div
+                        class="flex flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-2 py-3 text-center">
+                        <mat-icon class="icon-size-4 text-secondary"
+                            [svgIcon]="'heroicons_solid:chat-bubble-left-right'"></mat-icon>
+                        <span class="font-mono text-lg font-bold tabular-nums">{{scraper?.commentsPerPost}}</span>
+                        <span class="text-xs text-secondary uppercase tracking-wide">Comentarios</span>
+                    </div>
+                    <div
+                        class="flex flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-2 py-3 text-center">
+                        <mat-icon class="icon-size-4 text-secondary" [svgIcon]="'heroicons_solid:map-pin'"></mat-icon>
+                        <span class="font-mono text-lg font-bold tabular-nums">{{scraper?.proxyCountryCode || 'Global'}}</span>
+                        <span class="text-xs text-secondary uppercase tracking-wide">Región</span>
+                    </div>
+                    <div
+                        class="flex flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-2 py-3 text-center">
+                        <mat-icon class="icon-size-4 text-secondary" [svgIcon]="'heroicons_solid:magnifying-glass'"></mat-icon>
+                        <span class="font-mono text-lg font-bold tabular-nums">{{scraper?.searchSection}}</span>
+                        <span class="text-xs text-secondary uppercase tracking-wide">Sección</span>
+                    </div>
+                </div>
+            </fuse-card>
+
+            <!-- Consola de estado -->
+            @if (isRunnning === 0) {
+            <div
+                class="flex items-center gap-4 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 px-6 py-5">
+                <mat-icon class="icon-size-6 text-secondary shrink-0" [svgIcon]="'heroicons_outline:globe-alt'"></mat-icon>
+                <p class="text-sm text-secondary">Este proceso automatiza la búsqueda y recolección de información en
+                    tiempo real desde la web. Una vez iniciado, el sistema navegará, extraerá los datos estructurados y
+                    te notificará cuando los resultados estén listos para ser procesados.</p>
+            </div>
+            }
+            @if (isRunnning === 1) {
+            <div class="scan-console flex flex-col gap-3 rounded-2xl bg-slate-900 px-6 py-5 text-white shadow-lg">
+                <div class="flex items-center justify-between flex-wrap gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span
+                                class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-sky-400"></span>
+                        </span>
+                        <span class="text-sm font-semibold tracking-wide uppercase text-sky-300">Escaneando TikTok</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1 font-mono text-sm tabular-nums">
+                        <mat-icon class="icon-size-4 text-sky-300">timer</mat-icon>
+                        {{ tiempoTranscurrido }}
+                    </div>
+                </div>
+                <p class="text-sm text-slate-300">{{ runstatus?.statusMessageTranslated || 'Iniciando...' }}</p>
+                <mat-progress-bar mode="buffer" color="primary" class="rounded-full overflow-hidden"></mat-progress-bar>
+            </div>
+            }
+            @if (isRunnning === 2) {
+            <div
+                class="flex items-center gap-4 rounded-2xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-900/20 px-6 py-5">
+                <mat-icon class="icon-size-6 text-red-500 shrink-0" [svgIcon]="'heroicons_outline:exclamation-triangle'"></mat-icon>
+                <div>
+                    <p class="font-semibold text-red-700 dark:text-red-300">Proceso detenido</p>
+                    <p class="text-sm text-red-600/80 dark:text-red-300/70">
+                        @if (runstatus?.status === 'ABORTED') {
+                        El escaneo fue cancelado manualmente.
+                        } @else {
+                        Ocurrió un error durante el proceso. Revisá los datos e intentá nuevamente.
+                        }
+                    </p>
+                </div>
+            </div>
+            }
+            @if (isRunnning === 3) {
+            <div
+                class="flex items-center gap-4 rounded-2xl border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50 dark:bg-emerald-900/20 px-6 py-5">
+                <mat-icon class="icon-size-6 text-emerald-500 shrink-0" [svgIcon]="'heroicons_outline:check-circle'"></mat-icon>
+                <div>
+                    <p class="font-semibold text-emerald-700 dark:text-emerald-300">Captura completa</p>
+                    <p class="text-sm text-emerald-600/80 dark:text-emerald-300/70">{{ datasets.length }} publicaciones
+                        listas para analizar.</p>
+                </div>
+            </div>
+            }
+
+            <!-- Dataset capturado -->
+            @if (isRunnning === 1 && datasets.length === 0) {
+            <fuse-card class="p-6">
+                <ngx-skeleton-loader count="6" appearance="line"
+                    [theme]="{'height':'44px','border-radius':'10px','margin-bottom':'8px'}"></ngx-skeleton-loader>
+            </fuse-card>
+            }
+            @if (datasets.length > 0) {
+            <fuse-card class="flex flex-col overflow-hidden p-0">
+                <div
+                    class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-700">
+                    <span class="font-bold">Dataset capturado</span>
+                    <span
+                        class="font-mono text-xs font-semibold tabular-nums rounded-full bg-slate-100 dark:bg-slate-700 text-secondary px-3 py-1">{{datasets.length}}
+                        registros</span>
+                </div>
+                <div class="table-container">
+                    <table mat-table [dataSource]="dataSource">
+                        <ng-container matColumnDef="index">
+                            <th mat-header-cell *matHeaderCellDef class="w-14 text-center text-xs uppercase tracking-wide text-secondary"> No. </th>
+                            <td mat-cell *matCellDef="let element; let i = index" class="text-center font-mono tabular-nums text-xs text-secondary">
+                                {{ (dataSource.paginator?.pageIndex ?? 0) * (dataSource.paginator?.pageSize ?? 0) + (i + 1)
+                                }}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="avatar">
+                            <th mat-header-cell *matHeaderCellDef class="text-xs uppercase tracking-wide text-secondary"> Autor </th>
+                            <td mat-cell *matCellDef="let element" class="py-2">
+                                <img [src]="getSafeImageUrl(element.authorMeta?.avatar)" alt="Avatar"
+                                    class="w-9 h-9 rounded-full object-cover ring-1 ring-slate-200 dark:ring-slate-700">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="autor">
+                            <th mat-header-cell *matHeaderCellDef class="text-xs uppercase tracking-wide text-secondary"> Usuario </th>
+                            <td mat-cell *matCellDef="let element" class="font-medium"> {{element.authorMeta?.name}} </td>
+                        </ng-container>
+                        <ng-container matColumnDef="texto">
+                            <th mat-header-cell *matHeaderCellDef class="text-xs uppercase tracking-wide text-secondary"> Texto </th>
+                            <td mat-cell *matCellDef="let element" class="max-w-64 truncate text-secondary" [title]="element.text"> {{element.text}} </td>
+                        </ng-container>
+                        <ng-container matColumnDef="reacciones">
+                            <th mat-header-cell *matHeaderCellDef class="text-xs uppercase tracking-wide text-secondary text-right"> Reacciones </th>
+                            <td mat-cell *matCellDef="let element" class="text-right font-mono tabular-nums"> {{element.diggCount | number}} </td>
+                        </ng-container>
+                        <ng-container matColumnDef="compartido">
+                            <th mat-header-cell *matHeaderCellDef class="text-xs uppercase tracking-wide text-secondary text-right"> Compartido </th>
+                            <td mat-cell *matCellDef="let element" class="text-right font-mono tabular-nums"> {{element.shareCount | number}} </td>
+                        </ng-container>
+                        <ng-container matColumnDef="vistas">
+                            <th mat-header-cell *matHeaderCellDef class="text-xs uppercase tracking-wide text-secondary text-right"> Vistas </th>
+                            <td mat-cell *matCellDef="let element" class="text-right font-mono tabular-nums"> {{element.playCount | number}} </td>
+                        </ng-container>
+                        <ng-container matColumnDef="comentarios">
+                            <th mat-header-cell *matHeaderCellDef class="text-xs uppercase tracking-wide text-secondary text-right"> Comentarios </th>
+                            <td mat-cell *matCellDef="let element" class="text-right font-mono tabular-nums"> {{element.commentCount | number}} </td>
+                        </ng-container>
+                        <ng-container matColumnDef="duracion">
+                            <th mat-header-cell *matHeaderCellDef class="text-xs uppercase tracking-wide text-secondary text-right"> Duración </th>
+                            <td mat-cell *matCellDef="let element" class="text-right font-mono tabular-nums text-secondary"> {{formatDuration(element.videoMeta?.duration)}} </td>
+                        </ng-container>
+                        <ng-container matColumnDef="fecha">
+                            <th mat-header-cell *matHeaderCellDef class="text-xs uppercase tracking-wide text-secondary"> Fecha </th>
+                            <td mat-cell *matCellDef="let element" class="text-secondary"> {{element.createTimeISO | date: 'dd/MM/yyyy'}} </td>
+                        </ng-container>
+                        <ng-container matColumnDef="url">
+                            <th mat-header-cell *matHeaderCellDef class="text-xs uppercase tracking-wide text-secondary"> Video </th>
+                            <td mat-cell *matCellDef="let element">
+                                <a [href]="element.webVideoUrl" target="_blank"
+                                    class="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+                                    Ver video
+                                    <mat-icon class="icon-size-3" [svgIcon]="'heroicons_solid:arrow-top-right-on-square'"></mat-icon>
+                                </a>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="displayedColumns" class="bg-slate-50 dark:bg-slate-800/50"></tr>
+                        <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+                            class="hover:bg-slate-50 dark:hover:bg-slate-800/40"></tr>
+                    </table>
+                </div>
+                <mat-paginator [pageSize]="20" [pageSizeOptions]="[5, 10, 25, 50]" [showFirstLastButtons]="true">
+                </mat-paginator>
+            </fuse-card>
+            }
+
+        </div>
+    </div>
+</div>

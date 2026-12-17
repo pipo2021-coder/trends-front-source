@@ -1,0 +1,96 @@
+<table class="w-full text-sm">
+  <thead>
+    <tr class="text-left text-secondary">
+      <th class="py-2">Medio</th>
+      @if (showRegion) {
+        <th>Región</th>
+      }
+      <th>Plataforma</th>
+      <th>Seguidores</th>
+      <th>Visualización</th>
+      <th>Engagement</th>
+      <th>Posts/día</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of rows; track row.id) {
+      <tr
+        class="border-t"
+        [class.cursor-pointer]="row.routerLink"
+        [class.hover:bg-hover]="row.routerLink"
+        [routerLink]="row.routerLink"
+      >
+        <td class="py-2 font-medium">
+          <div class="flex items-center gap-2">
+            <app-page-avatar [avatarUrl]="row.avatarUrl" [name]="row.name" [platform]="row.platform" />
+            <span>{{ row.name }}</span>
+          </div>
+        </td>
+        @if (showRegion) {
+          <td class="text-secondary">{{ row.region || '—' }}</td>
+        }
+        <td>{{ platformLabel(row.platform) }}</td>
+        <td>
+          <div class="font-mono">{{ followersLabel(row.followers) }}</div>
+          <app-delta-badge [metric]="row.followers" mode="pct" />
+        </td>
+        <td>
+          <div class="font-mono">{{ impressionsLabel(row.impressions) }}</div>
+          <app-delta-badge [metric]="row.impressions" mode="pct" />
+        </td>
+        <td>
+          <div class="font-mono">{{ engagementLabel(row.engagementRate) }}</div>
+          <app-delta-badge [metric]="row.engagementRate" mode="pct" />
+        </td>
+        <td>
+          <div class="font-mono">{{ postsCountLabel(row.postsCount) }}</div>
+          @if (row.postsCount) {
+            <app-delta-badge [metric]="row.postsCount" mode="pct" />
+          }
+        </td>
+        <td>
+          @if (row.profileUrl) {
+            <a
+              [href]="row.profileUrl"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex text-secondary hover:text-primary"
+              title="Abrir perfil de la red"
+              (click)="$event.stopPropagation()"
+            >
+              <mat-icon class="icon-size-4" svgIcon="heroicons_outline:arrow-top-right-on-square" />
+            </a>
+          }
+        </td>
+      </tr>
+    }
+  </tbody>
+  @if (totals) {
+    <tfoot>
+      <tr class="border-t-2 border-slate-500/50 font-semibold">
+        <td class="py-2" [attr.colspan]="showRegion ? 2 : 1">Total</td>
+        <td></td>
+        <td>
+          <div class="font-mono">{{ followersLabel(totals.followers) }}</div>
+          <app-delta-badge [metric]="totals.followers" mode="pct" />
+        </td>
+        <td>
+          <div class="font-mono">{{ impressionsLabel(totals.impressions) }}</div>
+          <app-delta-badge [metric]="totals.impressions" mode="pct" />
+        </td>
+        <td>
+          <div class="font-mono">{{ engagementLabel(totals.engagementRate) }}</div>
+          <app-delta-badge [metric]="totals.engagementRate" mode="pct" />
+        </td>
+        <td>
+          <div class="font-mono">{{ postsCountLabel(totals.postsCount) }}</div>
+          @if (totals.postsCount) {
+            <app-delta-badge [metric]="totals.postsCount" mode="pct" />
+          }
+        </td>
+        <td></td>
+      </tr>
+    </tfoot>
+  }
+</table>

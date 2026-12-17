@@ -1,0 +1,9 @@
+@if (avatarUrl) {
+  <img [src]="avatarUrl" [alt]="name" class="rounded-full object-cover shrink-0" [class]="sizeClass" />
+} @else {
+  <span
+    class="rounded-full flex items-center justify-center font-semibold text-white shrink-0"
+    [class]="sizeClass"
+    [style.background]="fallbackColor"
+  >{{ initial }}</span>
+}

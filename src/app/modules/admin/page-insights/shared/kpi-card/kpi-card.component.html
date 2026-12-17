@@ -1,0 +1,9 @@
+<mat-card class="p-4">
+  <div class="text-xs uppercase tracking-wide text-secondary mb-2">{{ label }}</div>
+  <div class="text-3xl font-bold font-mono">{{ formattedValue }}</div>
+  @if (metric) {
+    <div class="mt-2">
+      <app-delta-badge [metric]="metric" [mode]="deltaMode" [suffix]="deltaSuffix" />
+    </div>
+  }
+</mat-card>

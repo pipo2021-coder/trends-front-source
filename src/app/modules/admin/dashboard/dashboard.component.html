@@ -1,0 +1,155 @@
+<div class="flex w-full flex-col gap-4 p-6">
+  <h1 class="text-2xl font-bold">Dashboard</h1>
+
+  @if (loadingMain) {
+    <ngx-skeleton-loader count="1" [theme]="{ height: '120px' }" />
+  } @else if (mainError) {
+    <mat-card class="p-4 text-secondary">No se pudo cargar el dashboard. Intenta recargar la página.</mat-card>
+  } @else if (kpis && kpis.activeScrapers > 0) {
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <mat-card class="p-4">
+        <div class="text-sm text-secondary">Buscadores activos</div>
+        <div class="text-3xl font-bold">{{ kpis.activeScrapers }}</div>
+      </mat-card>
+      <mat-card class="p-4">
+        <div class="text-sm text-secondary">Datasets capturados</div>
+        <div class="text-3xl font-bold">{{ kpis.totalDatasets }}</div>
+      </mat-card>
+      <mat-card class="p-4">
+        <div class="text-sm text-secondary">Tendencias activas</div>
+        <div class="text-3xl font-bold">{{ kpis.activeTrends }}</div>
+      </mat-card>
+      <mat-card class="p-4">
+        <div class="text-sm text-secondary">Crons activos</div>
+        <div class="text-3xl font-bold">{{ kpis.activeCrons }}</div>
+      </mat-card>
+    </div>
+
+    @if ((sentiment && sentiment.labels.length) || topTrends.length) {
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 items-start">
+        @if (sentiment && sentiment.labels.length) {
+          <mat-card class="p-4 lg:col-span-2">
+            <div class="text-lg font-semibold mb-2">Sentimiento global</div>
+            <apx-chart
+              [series]="sentimentSeries"
+              [chart]="sentimentChart"
+              [labels]="sentiment.labels"
+              [colors]="sentiment.colors"
+              [legend]="sentimentLegend"
+            />
+          </mat-card>
+        }
+
+        @if (topTrends.length) {
+          <mat-card class="p-4 lg:col-span-3 overflow-x-auto">
+            <div class="text-lg font-semibold mb-2">Top tendencias</div>
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="text-left text-secondary">
+                  <th class="py-2">#</th>
+                  <th>Tendencia</th>
+                  <th>Buscador</th>
+                  <th>Sentimiento</th>
+                  <th>Datasets</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (trend of topTrends; track trend.palabra_clave + trend.scraperId + i; let i = $index) {
+                  <tr
+                    class="border-t cursor-pointer hover:bg-hover"
+                    [routerLink]="['/trends-summary', trend.scraperId]"
+                  >
+                    <td class="py-2 font-bold" [style.color]="rankColor(i)">{{ i + 1 }}</td>
+                    <td>{{ trend.tema_principal || trend.palabra_clave }}</td>
+                    <td>{{ trend.scraperName }}</td>
+                    <td>{{ trend.sentimiento }}</td>
+                    <td>{{ trend.datasets_number }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </mat-card>
+        }
+      </div>
+    }
+
+    @if (scraperRows.length) {
+      <mat-card class="p-4 overflow-x-auto">
+        <div class="text-lg font-semibold mb-2">Buscadores</div>
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-secondary">
+              <th class="py-2">Nombre</th>
+              <th>Datasets</th>
+              <th>Tendencias activas</th>
+              <th>Cron</th>
+              <th>Último run</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of scraperRows; track row.id) {
+              <tr class="border-t cursor-pointer hover:bg-hover" [routerLink]="['/trends-summary', row.id]">
+                <td class="py-2">{{ row.name }}</td>
+                <td>{{ row.datasets }}</td>
+                <td>{{ row.activeTrends }}</td>
+                <td>
+                  <span [class]="row.cronjob ? 'text-green-600' : 'text-slate-400'">
+                    {{ row.cronjob ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </td>
+                <td>{{ row.lastRunAt ? (row.lastRunAt * 1000 | date: 'short') : '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </mat-card>
+    }
+  }
+
+  @if (loadingAuthors) {
+    <ngx-skeleton-loader count="1" [theme]="{ height: '200px' }" />
+  } @else if (authorsError) {
+    <mat-card class="p-4 text-secondary">Sin datos de autores todavía.</mat-card>
+  } @else if (topAuthors.length) {
+    <mat-card class="p-4 overflow-x-auto">
+      <div class="text-lg font-semibold mb-2">Top autores / fuentes</div>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-secondary">
+            <th class="py-2">Autor</th>
+            <th>Posts</th>
+            <th>Alcance total</th>
+            <th>Seguidores</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (author of topAuthors; track author.id) {
+            <tr>
+              <td class="py-2 flex items-center gap-2">
+                <img
+                  [src]="getSafeImageUrl(author.avatar)"
+                  class="w-8 h-8 rounded-full"
+                  alt=""
+                />
+                <a
+                  [href]="author.profileUrl"
+                  target="_blank"
+                  rel="noopener"
+                  class="hover:underline"
+                >
+                  {{ author.nickName }}
+                  @if (author.verified) {
+                    <mat-icon class="icon-size-4 text-blue-500" svgIcon="heroicons_solid:check-badge" />
+                  }
+                </a>
+              </td>
+              <td>{{ author.posts }}</td>
+              <td>{{ author.totalPlayCount | shortNumber }}</td>
+              <td>{{ author.fans | shortNumber }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </mat-card>
+  }
+</div>

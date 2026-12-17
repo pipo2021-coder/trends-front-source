@@ -1,0 +1,11 @@
+<div class="flex flex-wrap gap-2">
+  @for (status of statuses; track status.platform) {
+    <div
+      class="flex items-center gap-2 text-xs px-3 py-1.5 rounded-full border border-slate-500/40"
+      title="Aproximado: páginas activas vs. alertas de datos faltantes del día — no es lo mismo que credencial válida"
+    >
+      <span class="w-1.5 h-1.5 rounded-full" [class]="status.hasMissingData ? 'bg-amber-400' : 'bg-emerald-500'"></span>
+      <span>{{ platformLabel(status.platform) }} · {{ status.activeCount }}/{{ status.totalCount }} activas</span>
+    </div>
+  }
+</div>

@@ -1,0 +1,47 @@
+<ul class="divide-y divide-slate-700/40">
+  @for (item of items; track item.id) {
+    <li class="py-2.5">
+      @if (item.href) {
+        <a
+          [href]="item.href"
+          target="_blank"
+          rel="noopener"
+          class="flex items-center gap-3 cursor-pointer hover:bg-hover"
+        >
+          <div class="w-6 text-center font-black text-lg" [class]="rankClass($index)">{{ $index + 1 }}</div>
+          <app-page-avatar [avatarUrl]="item.avatarUrl" [name]="item.title" [platform]="item.platform" />
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-semibold truncate">{{ item.title }}</div>
+            <div class="text-xs text-secondary truncate">{{ item.subtitle }}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-mono text-sm font-semibold">{{ item.valueLabel }}</div>
+            @if (item.deltaMetric) {
+              <app-delta-badge [metric]="item.deltaMetric" mode="pct" />
+            }
+          </div>
+        </a>
+      } @else {
+        <div
+          class="flex items-center gap-3"
+          [class.cursor-pointer]="item.routerLink"
+          [class.hover:bg-hover]="item.routerLink"
+          [routerLink]="item.routerLink"
+        >
+          <div class="w-6 text-center font-black text-lg" [class]="rankClass($index)">{{ $index + 1 }}</div>
+          <app-page-avatar [avatarUrl]="item.avatarUrl" [name]="item.title" [platform]="item.platform" />
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-semibold truncate">{{ item.title }}</div>
+            <div class="text-xs text-secondary truncate">{{ item.subtitle }}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-mono text-sm font-semibold">{{ item.valueLabel }}</div>
+            @if (item.deltaMetric) {
+              <app-delta-badge [metric]="item.deltaMetric" mode="pct" />
+            }
+          </div>
+        </div>
+      }
+    </li>
+  }
+</ul>
